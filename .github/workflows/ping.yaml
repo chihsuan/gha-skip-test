@@ -1,0 +1,20 @@
+name: Ping
+
+on:
+  pull_request:
+    types:
+      - edited
+      - opened
+      - synchronize
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  ping:
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "action=${{ github.event.action }} base_from=${{ github.event.changes.base.ref.from }}"

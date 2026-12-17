@@ -1,0 +1,25 @@
+name: Status
+
+on:
+  workflow_run:
+    workflows: [Ping]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: status
+  cancel-in-progress: false
+
+jobs:
+  unfiltered:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "ping conclusion=${{ github.event.workflow_run.conclusion }}"
+  filtered:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "ping conclusion=${{ github.event.workflow_run.conclusion }}"
