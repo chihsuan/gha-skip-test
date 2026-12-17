@@ -1,6 +1,10 @@
 name: Status
 
 on:
+  workflow_dispatch:
+    inputs:
+      sleep:
+        default: '0'
   workflow_run:
     workflows: [Ping]
     types: [completed]
@@ -10,16 +14,14 @@ permissions: {}
 concurrency:
   group: status
   cancel-in-progress: false
+  queue: max
 
 jobs:
-  unfiltered:
+  bridge:
+    if: github.repository_owner == 'chihsuan' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped')
     runs-on: ubuntu-latest
-    timeout-minutes: 1
+    timeout-minutes: 5
     steps:
-      - run: echo "ping conclusion=${{ github.event.workflow_run.conclusion }}"
-  filtered:
-    if: github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 1
-    steps:
-      - run: echo "ping conclusion=${{ github.event.workflow_run.conclusion }}"
+      - run: sleep "${SLEEP:-0}"; echo "event=${{ github.event_name }} conclusion=${{ github.event.workflow_run.conclusion }}"
+        env:
+          SLEEP: ${{ inputs.sleep }}
